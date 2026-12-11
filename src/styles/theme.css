@@ -1,0 +1,182 @@
+/* theme.css
+   Tema claro/escuro. Carregue DEPOIS do style.css.
+   O tema é definido pelo atributo data-theme no <html> (feito pelo theme.js). */
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #101418;
+  --surface: #1a1f25;
+  --text: #e3e6ea;
+  --muted: #9aa4af;
+  --border: #3a4048;
+  --border-soft: #2a3037;
+  --link: #6fa8ff;
+  --link-visited: #b9a4ff;
+}
+
+/* ---------- Botão de tema (aparece nos dois temas) ---------- */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #a2a9b1;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: rgba(127, 127, 127, 0.15);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #0645ad;
+  outline-offset: 2px;
+}
+
+/* ---------- Sobrescritas do tema escuro ---------- */
+
+:root[data-theme="dark"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] a {
+  color: var(--link);
+}
+
+:root[data-theme="dark"] a:visited {
+  color: var(--link-visited);
+}
+
+:root[data-theme="dark"] .navbar,
+:root[data-theme="dark"] .footer {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .navbar-home,
+:root[data-theme="dark"] .navbar-home:visited {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .theme-toggle {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .theme-toggle:focus-visible,
+:root[data-theme="dark"] .search-input:focus {
+  outline-color: var(--link);
+}
+
+:root[data-theme="dark"] .content h1 {
+  border-bottom-color: var(--border);
+}
+
+:root[data-theme="dark"] .content h2 {
+  border-bottom-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .content .description,
+:root[data-theme="dark"] .list-note,
+:root[data-theme="dark"] .article-list li.empty,
+:root[data-theme="dark"] .footer {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .footer-col h3 {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .content blockquote {
+  background: var(--surface);
+  border-left-color: var(--border);
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .content code,
+:root[data-theme="dark"] .content pre,
+:root[data-theme="dark"] .tag {
+  background: var(--surface);
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .tag {
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .search-input {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .article-list,
+:root[data-theme="dark"] .article-list li {
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .content table {
+  border-collapse: collapse;
+}
+
+:root[data-theme="dark"] .content th,
+:root[data-theme="dark"] .content td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+}
+
+:root[data-theme="dark"] .content th {
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .content hr {
+  border-color: var(--border-soft);
+}
+
+:root[data-theme="dark"] .content img {
+  opacity: 0.92;
+}
+
+/* Transição suave só depois do primeiro carregamento (classe adicionada pelo JS) */
+.theme-ready,
+.theme-ready body,
+.theme-ready .navbar,
+.theme-ready .footer,
+.theme-ready .search-input,
+.theme-ready .tag,
+.theme-ready .content pre,
+.theme-ready .content code,
+.theme-ready .content blockquote {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .theme-ready,
+  .theme-ready * {
+    transition: none !important;
+  }
+}
