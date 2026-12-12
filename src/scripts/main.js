@@ -1,7 +1,7 @@
 // main.js
 // Ponto de entrada: conteúdo (JSON + Markdown), páginas (HTML) e ligação com o router.
 
-import { CONFIG } from "./config.js";
+import { CONFIG } from "../data/config.js";
 import { initRouter } from "./router.js";
 
 const root = document.getElementById("app");
