@@ -2,68 +2,77 @@
   {
     "slug": "historia-da-web",
     "title": "História da Web",
-    "file": "article-01.md",
+    "file": "historia-web.md",
     "tags": [
       "web",
       "html",
-      "história",
+      "historia",
       "internet"
     ]
   },
   {
-    "slug": "freelancer-produtos-digitais-js-python",
-    "title": "Freelancer e Produtos Digitais com JS e Python: Caminhos Práticos",
-    "file": "article-06.md",
+    "slug": "git-github-vscode",
+    "title": "Git, GitHub e VS Code: Ferramentas Essenciais para Programação",
+    "file": "git-vscode.md",
     "tags": [
-      "freelancer",
-      "produtos-digitais",
-      "javascript",
-      "python",
-      "carreira"
-    ]
-  },
-  {
-    "slug": "ebook-epub-markdown-vscode-pandoc",
-    "title": "Workflow de Ebook: de Markdown a EPUB com VSCode e Pandoc",
-    "file": "article-05.md",
-    "tags": [
-      "markdown",
-      "pandoc",
+      "git",
+      "github",
       "vscode",
-      "epub",
-      "ebook"
+      "controle-de-versao",
+      "desenvolvimento",
+      "programacao"
     ]
   },
   {
-    "slug": "programacao-web-js-python",
-    "title": "Programação Web na Prática: de JavaScript a Python",
-    "file": "article-04.md",
-    "tags": [
-      "javascript",
-      "python",
-      "web",
-      "skill-vault"
-    ]
-  },
-  {
-    "slug": "javascript-origens",
-    "title": "JavaScript: Origens e Evolução",
-    "file": "article-02.md",
+    "slug": "introducao-javascript",
+    "title": "Introdução ao JavaScript",
+    "file": "intro-javascript.md",
     "tags": [
       "javascript",
       "ecmascript",
-      "node",
-      "história"
+      "web",
+      "frontend",
+      "programacao",
+      "iniciante"
     ]
   },
   {
-    "slug": "python-filosofia",
-    "title": "Python: Filosofia e História",
-    "file": "article-03.md",
+    "slug": "introducao-python",
+    "title": "Introdução ao Python",
+    "file": "intro-python.md",
     "tags": [
       "python",
-      "filosofia",
-      "história"
+      "programacao",
+      "automacao",
+      "backend",
+      "apis",
+      "iniciante"
+    ]
+  },
+  {
+    "slug": "oportunidades-freelancer",
+    "title": "Oportunidades Freelancer para JavaScript, Python e Produtos Digitais",
+    "file": "freelancer-job.md",
+    "tags": [
+      "freelancer",
+      "carreira",
+      "javascript",
+      "python",
+      "produtos-digitais",
+      "trabalho-remoto"
+    ]
+  },
+  {
+    "slug": "ebook",
+    "title": "eBook Roadmap Pack",
+    "file": "ebook.md",
+    "tags": [
+      "python",
+      "programacao",
+      "desenvolvimento",
+      "javascript",
+      "roadmap",
+      "tutorial"
     ]
   }
 ]
