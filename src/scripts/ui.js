@@ -18,12 +18,15 @@ function renderNavbar() {
   `;
 }
 
+// Rodapé: coluna "Sobre" + coluna "Contato" (links vindos do config.js).
+// Links http(s) abrem em nova aba; mailto: abre normal.
 function renderFooter() {
-  const linksHtml = CONFIG.footer.links
-    .map(
-      (l) =>
-        `<li><a href="${l.url}" target="_blank" rel="noopener">${l.label}</a></li>`,
-    )
+  const linksHtml = (CONFIG.footer.contact || [])
+    .map((l) => {
+      const external = /^https?:\/\//.test(l.url);
+      const attrs = external ? ' target="_blank" rel="noopener"' : "";
+      return `<li><a href="${l.url}"${attrs}>${l.label}</a></li>`;
+    })
     .join("");
 
   return `
@@ -34,11 +37,6 @@ function renderFooter() {
       </div>
       <div class="footer-col">
         <h3>Contato</h3>
-        <p><a href="mailto:${CONFIG.footer.contact.email}">${CONFIG.footer.contact.email}</a></p>
-        <p><a href="https://t.me/${CONFIG.footer.contact.whatsapp}" target="_blank" rel="noopener">Telegram</a></p>
-      </div>
-      <div class="footer-col">
-        <h3>GitHub</h3>
         <ul>${linksHtml}</ul>
       </div>
     </footer>
