@@ -1,302 +1,183 @@
-# #DevLore
+# Liberstack/blog
 
-Arquivo digital de artigos sobre a história e os fundamentos de **JavaScript** e **Python**.
+Arquivo digital sobre programação, projetos JavaScript, Python, ferramentas e produtos digitais.
 
-O projeto é uma SPA (Single Page Application) **100% estática**: JavaScript puro, módulos ES, artigos escritos em Markdown e nenhum backend, banco de dados ou etapa de build.
-
-Este README funciona como um tutorial: ao final, você vai entender como o projeto funciona por dentro, como rodá-lo localmente e como publicar um novo artigo.
+SPA 100% estática: JavaScript puro, módulos ES, artigos em Markdown. Sem backend, banco de dados ou etapa de build.
 
 ---
 
 ## Sumário
 
-- [#DevLore](#devlore)
-  - [Sumário](#sumário)
-  - [1. O que você vai aprender](#1-o-que-você-vai-aprender)
-  - [2. Visão geral da arquitetura](#2-visão-geral-da-arquitetura)
-  - [3. Estrutura de pastas](#3-estrutura-de-pastas)
-  - [4. Como o fluxo funciona](#4-como-o-fluxo-funciona)
-  - [5. Módulos, um por um](#5-módulos-um-por-um)
-    - [5.1 `index.html`](#51-indexhtml)
-    - [5.2 `router.js`: o roteador](#52-routerjs-o-roteador)
-    - [5.3 `content.js`: a camada de dados](#53-contentjs-a-camada-de-dados)
-    - [5.4 `pages.js`: a camada de visualização](#54-pagesjs-a-camada-de-visualização)
-    - [5.5 `config.js`: configuração](#55-configjs-configuração)
-    - [5.6 `main.js`: a cola](#56-mainjs-a-cola)
-  - [6. Rodando localmente](#6-rodando-localmente)
-  - [7. Tutorial: publicando um novo artigo](#7-tutorial-publicando-um-novo-artigo)
-    - [Passo 1: crie o arquivo Markdown](#passo-1-crie-o-arquivo-markdown)
-    - [Passo 2: registre no índice](#passo-2-registre-no-índice)
-    - [Passo 3: teste](#passo-3-teste)
-  - [8. Personalizando o site](#8-personalizando-o-site)
-  - [9. Publicando na web](#9-publicando-na-web)
-  - [10. Decisões de projeto e limitações](#10-decisões-de-projeto-e-limitações)
-  - [Autor](#autor)
+- [Stack](#stack)
+- [Estrutura de pastas](#estrutura-de-pastas)
+- [Módulos](#módulos)
+- [Fluxo](#fluxo)
+- [Rodando localmente](#rodando-localmente)
+- [Configuração (`config.js`)](#configuração-configjs)
+- [Publicando um artigo](#publicando-um-artigo)
+- [Tema claro/escuro](#tema-claroescuro)
+- [Deploy](#deploy)
+- [Limitações](#limitações)
 
 ---
 
-## 1. O que você vai aprender
+## Stack
 
-- Como organizar uma SPA sem framework, separando responsabilidades em módulos ES.
-- Como funciona um **roteador por hash** (`#/slug`).
-- Como carregar e renderizar **Markdown** com a biblioteca `marked`.
-- Como manter o conteúdo desacoplado do código através de um **índice JSON**.
-
----
-
-## 2. Visão geral da arquitetura
-
-A regra central do projeto é: **cada arquivo tem uma única responsabilidade**.
-
-| Arquivo      | Responsabilidade                                      | Sabe sobre...        |
-| ------------ | ----------------------------------------------------- | -------------------- |
-| `router.js`  | Observar a URL (hash) e decidir qual rota chamar      | Apenas a URL         |
-| `content.js` | Buscar dados: índice JSON e arquivos Markdown         | Apenas `fetch`       |
-| `pages.js`   | Transformar dados em HTML e montar as páginas         | Apenas o DOM         |
-| `config.js`  | Guardar textos e links do site (marca, rodapé)        | Apenas configuração  |
-| `main.js`    | Ligar as peças acima, sem lógica própria              | Todos, só para ligar |
-
-O `main.js` é o "maestro": ele não busca dados nem monta HTML. Apenas conecta o roteador ao conteúdo e às páginas.
+- HTML, CSS e JavaScript (módulos ES)
+- [marked](https://github.com/markedjs/marked) para converter Markdown
+- Roteamento por hash (`#/slug`)
+- Conteúdo em arquivos `.md` + índice `content.json`
 
 ---
 
-## 3. Estrutura de pastas
+## Estrutura de pastas
 
 ```text
-devlore/
+blog/
 ├── index.html
+├── anchor.png
 ├── README.md
+├── .gitignore
 └── src/
-    ├── assets/            # imagens e outros recursos estáticos
-    ├── content/           # artigos em Markdown
+    ├── config.js            # ignorado pelo git
+    ├── content/             # artigos em Markdown
     │   ├── article-01.md
-    │   ├── article-02.md
     │   └── ...
     ├── data/
-    │   └── content.json   # índice dos artigos (slug, título, arquivo, tags)
+    │   └── content.json     # índice (slug, title, file, tags)
     ├── scripts/
-    │   ├── main.js        # ponto de entrada
-    │   ├── router.js      # roteador por hash
-    │   ├── content.js     # carregamento de dados
-    │   ├── pages.js       # renderização das páginas
-    │   ├── config.js      # configuração do site
-    │   └── marked.min.js  # biblioteca de Markdown (carregada globalmente)
+    │   ├── main.js          # dados + ligação router/ui
+    │   ├── ui.js            # templates, páginas e DOM
+    │   ├── router.js        # roteador por hash
+    │   ├── theme.js         # tema claro/escuro
+    │   └── marked.min.js    # Markdown (global)
     └── styles/
-        └── style.css
+        ├── style.css
+        └── theme.css
 ```
 
-> Os caminhos usados no código (`src/data/content.json`, `src/content/...`, `src/styles/style.css`) são relativos ao local do `index.html`. Mantenha o `index.html` na mesma pasta que contém a pasta `src/`, ou ajuste os caminhos.
+Os caminhos usados no código são relativos ao `index.html`. Mantenha-o na mesma pasta que contém `src/`.
 
 ---
 
-## 4. Como o fluxo funciona
+## Módulos
 
-```text
-  Usuário acessa  /#/historia-da-web
-              │
-              ▼
-        ┌───────────┐   hash vazio?   ┌──────────────┐
-        │ router.js │ ──────sim─────► │ handlers.home│
-        └───────────┘                 └──────┬───────┘
-              │ não                          │
-              ▼                              ▼
-     handlers.article(slug)          getContentList()  ──► content.json
-              │                              │
-              ▼                              ▼
-     getArticle(slug)                 renderHome(root, list)
-       ├─ busca o índice
-       ├─ localiza o slug
-       └─ busca o .md correspondente
-              │
-              ▼
-     renderArticle(root, { entry, markdown })
-       └─ marked.parse() → HTML → #app
-```
+| Arquivo      | Responsabilidade                                              |
+| ------------ | ------------------------------------------------------------- |
+| `router.js`  | Observa o hash e chama o handler da rota                      |
+| `main.js`    | Busca o índice e os `.md`; liga `router.js` a `ui.js`         |
+| `ui.js`      | Navbar, footer, tags, home (lista + busca), artigo e 404      |
+| `config.js`  | Marca (título, descrição) e rodapé (sobre, contato)           |
+| `theme.js`   | Aplica e alterna o tema; injeta o botão na navbar             |
 
-Em resumo:
+`ui.js` não faz fetch e não conhece o router. `main.js` não monta HTML.
 
-1. O usuário abre uma URL com hash.
-2. O **router** lê o hash e chama o handler correto.
-3. O **content** busca os dados necessários.
-4. O **pages** converte os dados em HTML e injeta no elemento `#app`.
-
----
-
-## 5. Módulos, um por um
-
-### 5.1 `index.html`
-
-Só contém uma `div` vazia (`#app`) e dois scripts:
+### Ordem de carregamento (`index.html`)
 
 ```html
-<div id="app"></div>
-
-<script src="src/scripts/marked.min.js"></script>
+<script src="src/scripts/theme.js"></script>        <!-- no <head>, clássico -->
+...
+<script src="src/scripts/marked.min.js"></script>   <!-- cria o global `marked` -->
 <script type="module" src="src/scripts/main.js"></script>
 ```
 
-Dois detalhes importantes:
-
-- `marked.min.js` é carregado como script **clássico**, antes do módulo. Isso cria a variável global `marked`, usada em `pages.js`.
-- `main.js` usa `type="module"`, o que habilita `import` e `export`.
-
-### 5.2 `router.js`: o roteador
-
-Hash router com apenas duas rotas:
-
-| URL            | Resultado         |
-| -------------- | ----------------- |
-| `#/`           | Página inicial    |
-| `#/<slug>`     | Artigo pelo slug  |
-
-```js
-export function initRouter(handlers) {
-  function resolveRoute() {
-    const hash = window.location.hash.replace(/^#\/?/, "").trim();
-
-    if (!hash) {
-      handlers.home();
-      return;
-    }
-
-    handlers.article(hash);
-  }
-
-  window.addEventListener("hashchange", resolveRoute);
-  resolveRoute();
-}
-```
-
-Pontos de atenção:
-
-- A regex `/^#\/?/` remove o `#` e a barra opcional, deixando só o slug.
-- O evento `hashchange` dispara quando o usuário navega, sem recarregar a página.
-- `resolveRoute()` é chamado uma vez no início para tratar a URL de entrada.
-- O roteador **não conhece** artigos nem páginas: recebe `handlers` de fora (injeção de dependência).
-
-### 5.3 `content.js`: a camada de dados
-
-Duas funções exportadas:
-
-- `getContentList()`: carrega `src/data/content.json` e guarda em cache (`contentListCache`), evitando requisições repetidas.
-- `getArticle(slug)`: procura o slug no índice, busca o arquivo `.md` correspondente e retorna `{ entry, markdown }`. Se o slug não existir, retorna `null`.
-
-```js
-const entry = list.find((item) => item.slug === slug);
-if (!entry) return null;
-
-const res = await fetch(`src/content/${entry.file}`);
-const markdown = await res.text();
-return { entry, markdown };
-```
-
-### 5.4 `pages.js`: a camada de visualização
-
-Funções de template (privadas):
-
-- `renderNavbar()`: cabeçalho com link para a home.
-- `renderFooter()`: rodapé com sobre, contato e links (dados vindos de `CONFIG`).
-- `renderTags(tags)`: chips de tags.
-- `renderArticleListItem(item)`: item da lista da home.
-
-Páginas (exportadas):
-
-- `renderHome(root, list)`: título, descrição, campo de busca e lista de artigos.
-- `renderArticle(root, { entry, markdown })`: converte Markdown em HTML e exibe o artigo.
-- `renderNotFound(root)`: página 404 para slugs inexistentes.
-
-**A busca** na home filtra a lista em memória, comparando o texto digitado com o **título** e as **tags** de cada artigo:
-
-```js
-const filtered = list.filter((item) => {
-  const titleMatch = item.title.toLowerCase().includes(q);
-  const tagMatch = (item.tags || []).some((tag) => tag.toLowerCase().includes(q));
-  return titleMatch || tagMatch;
-});
-```
-
-**As tags no artigo**: após renderizar o Markdown, o código insere o bloco de tags logo depois do primeiro `</h1>`, funcionando como um subtítulo. Por isso, **todo artigo deve começar com um título `# ...`**.
-
-### 5.5 `config.js`: configuração
-
-Centraliza textos que aparecem em várias páginas:
-
-```js
-export const CONFIG = {
-  brand:  { title, subtitle, description },
-  footer: { about, contact: { email, whatsapp }, links: [...] },
-};
-```
-
-Para mudar o nome do site, o texto do rodapé ou os links, edite apenas este arquivo.
-
-### 5.6 `main.js`: a cola
-
-```js
-initRouter({
-  home: async () => {
-    const list = await getContentList();
-    renderHome(root, list);
-  },
-
-  article: async (slug) => {
-    const article = await getArticle(slug);
-    if (!article) { renderNotFound(root); return; }
-    renderArticle(root, article);
-  },
-});
-```
-
-Se você precisar entender "o que acontece quando abro uma página", comece por aqui.
+`marked.min.js` precisa vir antes do módulo, pois `ui.js` usa `marked.parse()`.
 
 ---
 
-## 6. Rodando localmente
+## Fluxo
 
-Módulos ES e `fetch` **não funcionam** abrindo o `index.html` com duplo clique (protocolo `file://`). É preciso um servidor HTTP local.
+```text
+URL (#/slug)
+   │
+   ▼
+router.js ── hash vazio ──► main.js: home()    ──► getContentList() ──► ui.renderHome(list)
+   │
+   └─ slug ───────────────► main.js: article() ──► getArticle(slug)
+                                                    ├─ content.json → entry
+                                                    └─ content/<file>.md → markdown
+                                                  ──► ui.renderArticle() | ui.renderNotFound()
+```
 
-**Opção A: Python** (já instalado na maioria dos sistemas)
+Busca da home: filtra em memória por **título** e **tags**.
+Tags do artigo: inseridas logo após o primeiro `</h1>`. Todo `.md` deve começar com `# Título`.
+
+---
+
+## Rodando localmente
+
+Módulos ES e `fetch` não funcionam via `file://`. Use um servidor HTTP:
 
 ```bash
-cd devlore
 python -m http.server 8000
 ```
 
-Acesse `http://localhost:8000`.
-
-**Opção B: Node**
+ou
 
 ```bash
 npx serve .
 ```
 
-**Opção C: VS Code**
-
-Instale a extensão **Live Server**, clique com o botão direito em `index.html` e escolha **Open with Live Server**.
+ou a extensão **Live Server** do VS Code.
 
 ---
 
-## 7. Tutorial: publicando um novo artigo
+## Configuração (`config.js`)
 
-São três passos.
+`src/config.js` está no `.gitignore` e **não vem no clone**. Crie o arquivo manualmente:
 
-### Passo 1: crie o arquivo Markdown
+```js
+export const CONFIG = {
+  brand: {
+    title: "Liberstack/blog",
+    subtitle: "github.com/liberstack/blog",
+    description: "Arquivo digital sobre Programação, projetos JavaScript, Python, ferramentas e produtos digitais.",
+  },
 
-Crie `src/content/article-07.md`. O arquivo **precisa começar com um título de nível 1**:
+  footer: {
+    about: "Texto da coluna Sobre.",
+
+    // Única coluna de links do rodapé ("Contato").
+    contact: [
+      { label: "E-mail", url: "mailto:voce@exemplo.com" },
+      { label: "Telegram", url: "https://t.me/usuario" },
+      { label: "GitHub", url: "https://github.com/usuario" },
+    ],
+  },
+};
+```
+
+| Campo                  | Uso                                                              |
+| ---------------------- | ---------------------------------------------------------------- |
+| `brand.title`          | Navbar e `<h1>` da home                                          |
+| `brand.description`    | Texto abaixo do título na home                                   |
+| `footer.about`         | Coluna "Sobre"                                                   |
+| `footer.contact`       | Coluna "Contato": lista de `{ label, url }`                      |
+
+Links `http(s)` abrem em nova aba; `mailto:` abre normalmente. Para adicionar ou remover um contato, edite apenas a lista.
+
+Se o arquivo já foi commitado antes:
+
+```bash
+git rm --cached src/config.js
+git commit -m "untrack config.js"
+```
+
+O histórico antigo continua com o conteúdo.
+
+---
+
+## Publicando um artigo
+
+**1. Crie o Markdown** em `src/content/article-07.md`, começando com título de nível 1:
 
 ```markdown
 # Meu Novo Artigo
 
-Introdução do artigo...
-
-## Primeira seção
-
-Texto, listas, código e o que mais o Markdown permitir.
+Introdução...
 ```
 
-### Passo 2: registre no índice
-
-Abra `src/data/content.json` e adicione um objeto à lista:
+**2. Registre em `src/data/content.json`:**
 
 ```json
 {
@@ -307,72 +188,60 @@ Abra `src/data/content.json` e adicione um objeto à lista:
 }
 ```
 
-| Campo   | Para que serve                                                         |
-| ------- | ---------------------------------------------------------------------- |
-| `slug`  | Identificador na URL (`#/meu-novo-artigo`). Único, sem espaços.        |
-| `title` | Título exibido na lista da home e usado na busca.                      |
-| `file`  | Nome do arquivo dentro de `src/content/`.                              |
-| `tags`  | Palavras-chave exibidas como chips e usadas na busca.                  |
+| Campo   | Função                                                      |
+| ------- | ----------------------------------------------------------- |
+| `slug`  | Identificador na URL (`#/meu-novo-artigo`). Único, sem espaços |
+| `title` | Título na lista da home e na busca                          |
+| `file`  | Nome do arquivo em `src/content/`                           |
+| `tags`  | Chips exibidos e usados na busca                            |
 
-A **ordem** dos objetos no JSON é a ordem de exibição na home.
+A ordem dos objetos no JSON é a ordem de exibição na home.
 
-### Passo 3: teste
+**3. Recarregue** e abra `#/meu-novo-artigo`.
 
-Recarregue a página. O artigo deve aparecer na lista e abrir em `#/meu-novo-artigo`.
+### Problemas comuns
 
-**Problemas comuns**
-
-| Sintoma                         | Causa provável                                                  |
-| ------------------------------- | --------------------------------------------------------------- |
-| "Artigo não encontrado" (404)   | `slug` digitado diferente da URL, ou erro de sintaxe no JSON    |
-| Página em branco                | Arquivo `.md` não encontrado (nome em `file` incorreto)         |
-| Tags fora do lugar              | Artigo não começa com `# Título`                                |
-| Nada carrega ao abrir o arquivo | Está usando `file://`; use um servidor local (seção 6)          |
-
----
-
-## 8. Personalizando o site
-
-- **Textos, rodapé e links:** `src/scripts/config.js`
-- **Aparência:** `src/styles/style.css`
-- **Ícone da aba:** a tag `<link rel="icon">` no `index.html`
-- **Novas rotas:** adicione um handler em `main.js`, trate-o em `router.js` e crie a função de renderização em `pages.js`, mantendo a separação de responsabilidades.
+| Sintoma                          | Causa provável                                              |
+| -------------------------------- | ----------------------------------------------------------- |
+| 404 "Artigo não encontrado"      | `slug` diferente da URL ou JSON inválido                    |
+| Página em branco                 | `.md` inexistente (`file` incorreto) ou `config.js` ausente |
+| Tags fora do lugar               | Artigo não começa com `# Título`                            |
+| Nada carrega                     | Aberto via `file://`; use servidor local                    |
+| Erro de import no console        | `src/config.js` não existe (ignorado pelo git)              |
 
 ---
 
-## 9. Publicando na web
+## Tema claro/escuro
 
-Como o projeto é estático, qualquer hospedagem de arquivos serve. No **GitHub Pages**:
-
-1. Envie o projeto para um repositório no GitHub.
-2. Vá em **Settings > Pages**.
-3. Em **Source**, escolha a branch principal e a pasta raiz (`/`).
-4. Aguarde a publicação e acesse a URL gerada.
-
-O roteamento por hash é ideal para esse cenário: como a rota fica depois do `#`, o servidor nunca precisa saber que `/historia-da-web` existe, então não há configuração de redirecionamento.
+- `theme.js` (script clássico) lê `localStorage` (chave `devlore-theme`); sem valor salvo, segue `prefers-color-scheme`.
+- Define `data-theme` no `<html>`; o `theme.css` sobrescreve as cores quando `dark`.
+- O botão é injetado na navbar e reinjetado a cada re-render do `#app` via `MutationObserver`.
+- Transições só são habilitadas após o primeiro paint (classe `theme-ready`).
 
 ---
 
-## 10. Decisões de projeto e limitações
+## Deploy
 
-**Por que assim?**
+Qualquer hospedagem estática serve. No GitHub Pages:
 
-- **Sem build e sem framework:** o código que você escreve é o código que o navegador executa. Fácil de entender, depurar e manter.
-- **Hash router:** funciona em qualquer hospedagem estática, sem configuração.
-- **Conteúdo em Markdown + índice JSON:** adicionar um artigo não exige tocar no código.
-- **Módulos pequenos:** cada arquivo cabe na cabeça e pode ser trocado sem afetar os outros.
+1. Settings > Pages
+2. Source: branch principal, pasta `/` (root)
 
-**Limitações conhecidas**
+Como a rota fica depois do `#`, não há configuração de redirecionamento.
 
-- Por usar hash, as URLs têm `#` e o SEO é limitado (os buscadores indexam mal conteúdo carregado dinamicamente).
-- O Markdown é convertido com `marked.parse()` e inserido via `innerHTML` sem sanitização. Isso é seguro enquanto **você** for o único autor dos artigos; se um dia aceitar conteúdo de terceiros, sanitize o HTML (por exemplo, com DOMPurify).
-- A busca é simples (título e tags) e não indexa o texto completo dos artigos.
-- Os valores de `CONFIG` e `tags` são inseridos no HTML como texto bruto; não coloque neles conteúdo não confiável.
+> `src/config.js` não é versionado, então **não é publicado** pelo Pages. Sem ele, o `import` falha (404) e o site fica em branco. Para publicar, o arquivo precisa existir no que for servido (por exemplo, gerado no deploy ou enviado manualmente).
+
+---
+
+## Limitações
+
+- URLs com `#`: SEO limitado (conteúdo carregado dinamicamente é mal indexado).
+- `marked.parse()` + `innerHTML` sem sanitização. Seguro apenas com um único autor; para conteúdo de terceiros, sanitizar (ex.: DOMPurify).
+- Valores de `CONFIG` e `tags` entram no HTML como texto bruto. Não colocar conteúdo não confiável.
+- Busca por título e tags; não indexa o texto dos artigos.
 
 ---
 
 ## Autor
 
 **Guilherme Ribeiro** · [github.com/liberstack](https://github.com/liberstack)
-
-O conteúdo é fornecido apenas para fins informativos. Nenhum dado do usuário é coletado, armazenado ou compartilhado.
