@@ -1,6 +1,3 @@
-# Configuração local
-src/config.js
-
 # Sistema / editor
 .DS_Store
 Thumbs.db
