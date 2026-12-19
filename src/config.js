@@ -13,8 +13,7 @@ export const CONFIG = {
     // Única coluna de links do rodapé ("Contato").
     // Adicione, remova ou edite itens livremente.
     contact: [
-      { label: "E-mail", url: "mailto:topverbs@gmail.com" },
-      { label: "Telegram", url: "https://t.me/liberstack" },
+      { label: "Email", url: "mailto:topverbs@gmail.com" },
       { label: "GitHub", url: "https://github.com/liberstack" },
     ],
   },
